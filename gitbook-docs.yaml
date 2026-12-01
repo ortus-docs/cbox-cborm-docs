@@ -24,12 +24,12 @@ site:
       key: space-4
       title: v4.x
       path: v4.x
-      default: true
       content:
         directory: ./v4.x
     - type: space
       key: space-5
       title: v5.x
       path: v5.x
+      default: true
       content:
         directory: ./v5.x
