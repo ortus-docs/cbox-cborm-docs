@@ -10,7 +10,7 @@ Returns the persisted Property Names of the entity in array format
 
 | Key    | Type   | Required | Default | Description |
 | ------ | ------ | -------- | ------- | ----------- |
-| entity | any    | Yes      | ---     | The entity name or entity object |
+| entity | string | Yes      | ---     |             |
 
 ## Examples
 

@@ -30,6 +30,12 @@ site:
       key: space-5
       title: v5.x
       path: v5.x
-      default: true
       content:
         directory: ./v5.x
+    - type: space
+      key: space-6
+      title: v6.x
+      path: v6.x
+      default: true
+      content:
+        directory: ./v6.x

@@ -1,9 +1,9 @@
 # deleteAll
 
-Deletes all the entity records found in the database in a transaction safe manner and returns the number of records removed. It runs a single HQL bulk `delete` statement.
+Deletes all the entity records found in the database in a transaction safe matter and returns the number of records removed
 
-{% hint style="danger" %}
-No cascading will be done and no ORM events are fired, since the delete is done without loading the entities into the session but via a DML HQL statement. Use `delete()` if you need cascades.
+{% hint style="info" %}
+This method will respect cascading deletes if any
 {% endhint %}
 
 ## Returns
@@ -15,7 +15,7 @@ No cascading will be done and no ORM events are fired, since the delete is done 
 | Key           | Type    | Required | Default       | Description             |
 | ------------- | ------- | -------- | ------------- | ----------------------- |
 | entityName    | string  | Yes      | ---           | The entity to purge     |
-| flush         | boolean | No       | false         | Flush the session after deleting |
+| flush         | boolean | No       | false         |                         |
 | transactional | boolean | No       | From Property | Use transactions or not |
 
 ## Examples

@@ -1,5 +1,7 @@
 ---
-description: A basic example of CRUD (Create-Read-Update-Delete) using ColdBox ORM services.
+description: >-
+  A basic example of CRUD (Create-Read-Update-Delete) using ColdBox ORM
+  services.
 icon: gears
 ---
 
@@ -18,8 +20,8 @@ Let's start by creating a ColdBox app and preparing it for usage with ORM:
 mkdir myapp --cd
 # Scaffold App
 coldbox create app
-# Install cborm, the bx-orm module, the MySQL driver, dotenv, and cfconfig so we can get BoxLang talking to the DB fast.
-install cborm,bx-orm,bx-mysql,commandbox-dotenv,commandbox-cfconfig
+# Install cborm, dotenv, and cfconfig so we can get the CFML engine talking to the DB fast.
+install cborm,commandbox-dotenv,commandbox-cfconfig
 # Update the .env file
 cp .env.example .env
 ```
@@ -52,9 +54,9 @@ S3_DOMAIN=amazonaws.com
 
 ### Setup ORM
 
-Now open the `Application.bx` and let's configure the ORM by adding the following in the pseudo constructor and adding two lines of code to the request start so when we reinit the APP we can also reinit the ORM.
+Now open the `Application.cfc` and let's configure the ORM by adding the following in the pseudo constructor and adding two lines of code to the request start so when we reinit the APP we can also reinit the ORM.
 
-{% code title="Application.bx" %}
+{% code title="Application.cfc" %}
 ```javascript
 // Locate the cborm module for events
 this.mappings[ "/cborm" ] = COLDBOX_APP_ROOT_PATH & "modules/cborm";
@@ -62,15 +64,16 @@ this.mappings[ "/cborm" ] = COLDBOX_APP_ROOT_PATH & "modules/cborm";
 // The default dsn name in the ColdBox scaffold
 this.datasource = "coldbox";
 // ORM Settings + Datasource
-this.ormEnabled = true;
+this.ormEnabled = "true";
 this.ormSettings = {
-    entityPaths = [ "models" ], // Where our entities exist
+    cfclocation = [ "models" ], // Where our entities exist
     logSQL = true, // Remove after development to false.
     dbcreate = "update", // Generate our DB
     automanageSession = false, // Let cborm manage it
     flushAtRequestEnd = false, // Never do this! Let cborm manage it
-    eventHandling = true, // Enable events: bx-orm only fires them when true
-    eventHandler = "cborm.models.EventHandler" // Who handles the events
+    eventhandling = true, // Enable events
+    eventHandler = "cborm.models.EventHandler", // Who handles the events
+    skipcfcWithError = true // Yes, because we must work in all CFML engines
 };
 
 // request start
@@ -96,15 +99,11 @@ To change the datasource name to something you like then update it here and in t
 Let's start a server and start enjoying the fruits of our labor:
 
 ```bash
-# Start a BoxLang server
+# Start a default BoxLang server
 server start cfengine=boxlang
 ```
 
-{% hint style="info" %}
-cborm 6 runs on BoxLang with the `bx-orm` module. If your app is written in CFML, also install the `bx-compat-cfml` module. Adobe ColdFusion and Lucee are not supported by cborm 6: use the cborm 5.x series for those engines.
-{% endhint %}
-
-## Create Entity - Person.bx
+## Create Entity - Person.cfc
 
 Let's start by creating a **Person** object with a few properties, let's use CommandBox for this and our super duper `coldbox create orm-entity` command:
 
@@ -114,14 +113,14 @@ coldbox create orm-entity
     properties=name,age:integer,lastVisit:timestamp
 ```
 
-This will generate the `models/Person.bx` entity (a `.cfc` in a CFML app) and even create the unit test for it.
+This will generate the `models/Person.cfc` as an `ActiveEntity` object and even create the unit test for it.
 
-{% code title="models/Person.bx" %}
+{% code title="Person.cfc" %}
 ```javascript
 /**
  * A cool Person entity
  */
-class persistent="true" table="Person" {
+component persistent="true" table="Person"{
 
     // Primary Key
     property name="id" fieldtype="id" column="id" generator="native" setter="false";
@@ -142,24 +141,25 @@ class persistent="true" table="Person" {
 
 ## Setup for BDD
 
-Since we love to promote tests at Ortus, let's configure our test harness for ORM testing. Open the `/tests/Application.bx` and add the following code to setup the ORM and some functions for helping us test.
+Since we love to promote tests at Ortus, let's configure our test harness for ORM testing. Open the `/tests/Application.cfc` and add the following code to setup the ORM and some functions for helping us test.
 
-{% code title="/tests/Application.bx" %}
+{% code title="/tests/Application.cfc" %}
 ```javascript
     // Locate the cborm module for events
     this.mappings[ "/cborm" ] = rootPath & "modules/cborm";
 
     // ORM Settings + Datasource
     this.datasource = "coldbox"; // The default dsn name in the ColdBox scaffold
-    this.ormEnabled = true;
+    this.ormEnabled = "true";
     this.ormSettings = {
-        entityPaths = [ "models" ], // Where our entities exist
+        cfclocation = [ "models" ], // Where our entities exist
         logSQL = true, // Remove after development to false.
         dbcreate = "update", // Generate our DB
         automanageSession = false, // Let cborm manage it
         flushAtRequestEnd = false, // Never do this! Let cborm manage it
-        eventHandling = true, // Enable events: bx-orm only fires them when true
-        eventHandler = "cborm.models.EventHandler" // Who handles the events
+        eventhandling = true, // Enable events
+        eventHandler = "cborm.models.EventHandler", // Who handles the events
+        skipcfcWithError = true // Yes, because we must work in all CFML engines
     };
 
     public boolean function onRequestStart( string targetPage ){
@@ -171,9 +171,9 @@ Since we love to promote tests at Ortus, let's configure our test harness for OR
 
 Now that we have prepared the test harness for ORM testing, let's test out our Person with a simple unit test. We don't over test here because our integration test will be more pragmatic and cover our use cases:
 
-{% code title="/tests/specs/unit/PersonTest.bx" %}
+{% code title="/tests/specs/unit/PersonTest.cfc" %}
 ```javascript
-class extends="coldbox.system.testing.BaseTestCase" {
+component extends="coldbox.system.testing.BaseTestCase"{
 
     function run(){
         describe( "Person", function(){
@@ -198,22 +198,22 @@ coldbox create handler
     views=false
 ```
 
-This creates the `handlers/persons.bx` with the CRUD actions and a nice `index` action we will use to present all persons just for fun!
+This creates the `handlers/persons.cfc` with the CRUD actions and a nice `index` action we will use to present all persons just for fun!
 
 {% hint style="success" %}
-Please note that this also generates the integrations tests as well under `/tests/specs/integration/personsTest.bx`
+Please note that this also generates the integrations tests as well under `/tests/specs/integration/personsTest.cfc`
 {% endhint %}
 
 ### Inject Service
 
-Open the `handlers/persons.bx` and in the pseudo-constructor let's inject a virtual ORM service layer based on the `Person` entity:
+Open the `handlers/persons.cfc` and in the pseudo-constructor let's inject a virtual ORM service layer based on the `Person` entity:
 
-{% code title="/handlers/persons.bx" %}
+{% code title="/handlers/persons.cfc" %}
 ```javascript
 /**
  * I manage Persons
  */
-class {
+component{
 
  // Inject our service layer
  property name="personService" inject="entityService:Person";
@@ -239,6 +239,7 @@ function create( event, rc, prc ){
             age     : 40,
             lastVisit : now()
         } );
+    ;
     return personService
         .save( prc.person )
         .getMemento( includes="id" );
@@ -307,7 +308,7 @@ function delete( event, rc, prc ){
             .getOrFail( rc.id ?: '' )
             .delete();
         // Or use the shorthnd notation which is faster
-        // getInstance( "Person" ).deleteById( rc.id ?: '' )
+        // getIntance( "Person" ).deleteById( rc.id ?: '' )
     } catch( any e ){
         return "Error deleting entity: #e.message# #e.detail#";
     }
@@ -348,9 +349,9 @@ That's it! We are now rolling with basic CRUD `cborm` style!
 
 Here are the full completed BDD tests as well
 
-{% code title="/tests/specs/integration/personsTest.bx" %}
+{% code title="/tests/specs/integration/personsTest.cfc" %}
 ```javascript
-class extends="coldbox.system.testing.BaseTestCase" appMapping="/" {
+component extends="coldbox.system.testing.BaseTestCase" appMapping="/"{
 
     function run(){
 
