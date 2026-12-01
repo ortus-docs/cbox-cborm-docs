@@ -15,73 +15,39 @@ install cborm
 install cborm@be
 ```
 
-### Trying the cborm 6 Pre-Release
-
-Before 6.0.0 is final, pre-releases are published for testing: `6.0.0-beta.1`, `6.0.0-beta.2`, and so on (later `6.0.0-rc.1`). A plain `install cborm` keeps installing the latest stable release, so ask for the pre-release by version, together with a bx-orm 2 pre-release:
-
-```bash
-install cborm@6.0.0-beta.1
-install bx-orm@2.0.0-beta.1
-```
-
-The pre-releases and their notes are on the [cborm releases page](https://github.com/coldbox-modules/cborm/releases) and the [bx-orm releases page](https://github.com/ortus-boxlang/bx-orm/releases). They are for testing, not production: please report what you find on the [issue tracker](https://ortussolutions.atlassian.net/browse/CBORM).
-
 ## System Requirements
 
-* BoxLang 1.18.0+
-* The [bx-orm](https://forgebox.io/view/bx-orm) module 2.x (Hibernate 7.4)
-* ColdBox 8+
-* CFML applications: the `bx-compat-cfml` module, so your `.cfc` code runs on BoxLang
+* BoxLang 1.0+ (open source, BE and Prime) with the `bx-orm` 1 module
+* Adobe ColdFusion 2023+
 
 {% hint style="warning" %}
-cborm 6 is a pure BoxLang module. Adobe ColdFusion and Lucee are **not** supported: stay on the cborm 5.x series for those engines. See [Upgrading to 5](../intro/release-history/upgrading-to-5.md).
+Lucee is not supported by cborm 5: stay on the cborm 4.x series if you run Lucee. For `bx-orm` 2 (Hibernate 7), use cborm 6: its documentation is in the v6.x version of this book.
 {% endhint %}
 
-Install the ORM module into your BoxLang runtime or server:
+* Hibernate 5.x+ (Hibernate 3 is no longer supported as of CBORM 4.9.0)
 
-```bash
-install bx-orm
-```
+{% hint style="warning" %}
+**Breaking Change**: CBORM 4.9.0 dropped support for Hibernate 3. All supported CFML engines must use Hibernate 5.x or later. If you're using an older CFML engine with Hibernate 3, you must upgrade before using CBORM 4.9.0+.
+{% endhint %}
 
 ## Application Setup
 
-Enable the ORM in your `Application.bx` (or `Application.cfc`) and point it at the cborm event handler. If you are using the ORM event handler, `ActiveEntity` or any ColdBox proxies that require ORM, you must also create an application mapping to the module, because the ORM starts before ColdBox registers its module paths.
+If you are using the ORM EventHandler or `ActiveEntity` or any ColdBox Proxies that require ORM, you must create an Application Mapping to the module in the `Application.bx|cfc` like this:
 
-{% code title="Application.bx" %}
+{% code title="Application.bx|cfc" %}
 ```javascript
-class {
-
-    this.name = "MyApp";
-
-    // cborm mapping: the ORM boots before ColdBox registers module paths
-    this.mappings[ "/cborm" ] = COLDBOX_APP_ROOT_PATH & "modules/cborm";
-
-    this.datasource  = "myDatasource";
-    this.ormEnabled  = true;
-    this.ormSettings = {
-        // Where your entities live
-        entityPaths    : [ "models" ],
-        dbcreate       : "update",
-        // Let cborm announce ORM events to ColdBox interceptors and autowire entities
-        eventHandling  : true,
-        eventHandler   : "cborm.models.EventHandler",
-        // Let ColdBox or your services manage flushing
-        flushAtRequestEnd : false
-    };
-
-}
+# In the pseudo constructor
+this.mappings[ "/cborm" ] = COLDBOX_APP_ROOT_PATH & "modules/cborm";
 ```
 {% endcode %}
 
-{% hint style="info" %}
-`cborm.models.BXEventHandler` still works as a deprecated alias of `cborm.models.EventHandler`. Every other ORM setting is documented in the bx-orm module's documentation.
-{% endhint %}
+This is required because the ORM engine is bootstraped before ColdBox fully initializes and thus the module paths are not yet registered.
 
 ## WireBox DSL
 
 The module registers a new WireBox DSL called `entityservice` which can produce virtual or base ORM entity services. Below are the injections you can use:
 
-* `entityservice` -  Inject a global ORM service
+* `entityservice` - Inject a global ORM service
 * `entityservice:{entityName}` - Inject a Virtual entity service according to `entityName`
 
 ## Module Settings
@@ -118,10 +84,8 @@ moduleSettings = {
 ColdBox 7+ Config:
 
 {% tabs %}
-
 {% tab title="BoxLang" %}
 {% code title="config/modules/cborm.bx" lineNumbers="true" %}
-
 ```javascript
 class{
   function configure(){
@@ -148,13 +112,11 @@ class{
     }
 }
 ```
-
 {% endcode %}
 {% endtab %}
 
 {% tab title="CFML" %}
 {% code title="config/modules/cborm.cfc" lineNumbers="true" %}
-
 ```javascript
 component{
   function configure(){
@@ -181,10 +143,8 @@ component{
     }
 }
 ```
-
 {% endcode %}
 {% endtab %}
-
 {% endtabs %}
 
 ## Validation
@@ -195,10 +155,24 @@ We have also integrated a `UniqueValidator` from the **validation** module into 
 { fieldName : { validator: "UniqueValidator@cborm" } }
 ```
 
-## Hibernate Version
+## Supported Hibernate Versions
 
-Hibernate is bundled with the `bx-orm` module. cborm 6 runs on `bx-orm` 2, which bundles Hibernate ORM 7.4: [https://hibernate.org/orm/documentation/7.4/](https://hibernate.org/orm/documentation/7.4/)
+### BoxLang 1.0+
+
+Hibernate is bundled with the `bx-orm` module. Just install it via CommandBox:
+
+```bash
+install bx-orm
+```
+
+The version of Hibernate bundled is:
+
+* Hibernate 5.6+ - [https://hibernate.org/orm/documentation/5.6/](https://hibernate.org/orm/documentation/5.6/)
 
 {% hint style="info" %}
-**Automatic value conversion**: bx-orm converts values to the Java types Hibernate expects, so cborm no longer casts values itself. `idCast()` and `autoCast()` remain for compatibility and do not cast.
+**BoxLang Autocasting**: As of CBORM 4.8.0, CBORM leverages BoxLang's intelligent autocasting capabilities. When running on BoxLang, CBORM passes values through directly to take advantage of BoxLang's smarter type handling, improving performance and type safety.
 {% endhint %}
+
+### Adobe 2023+
+
+* Hibernate 5.2+ - [https://hibernate.org/orm/documentation/5.2/](https://hibernate.org/orm/documentation/5.2/)
