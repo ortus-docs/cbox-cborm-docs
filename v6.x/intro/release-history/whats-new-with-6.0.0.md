@@ -71,7 +71,7 @@ HQL entity and property names resolve in any case, as the rest of BoxLang does: 
 ## Events
 
 * New `ORMPostCommit` interception point, announced once an insert, update or delete is committed. Data: `entity`, `entityName`, `action`.
-* `ORMPostNew` is announced once per `new()`, after the entity is autowired and populated. `entityNew()`, `entityLoadOrNew()` and `entityLoadOrSave()` autowire the entity and announce it too.
+* Every new entity is autowired and announced with `ORMPostNew` once, by bx-orm's `postNew` event through the cborm event handler: `new()`, `entityNew()`, `entityLoadOrNew()` and `entityLoadOrSave()` alike. For `new()` it fires before the properties are populated.
 * `ORMPreFlush` is announced on every flush, from bx-orm's flush events.
 * One event handler: `cborm.models.EventHandler`. `BXEventHandler` remains as a deprecated alias.
 * The bx-orm criteria events (`onCriteriaBuilderAddition`, `beforeCriteriaBuilderList`, ...) are relayed to your ColdBox interceptors.
@@ -92,3 +92,4 @@ Service transactions and the `HibernateTransaction` aspect ride BoxLang `transac
 * `executeQuery( asQuery = true )` returned an array when the HQL mentioned `update`, `insert` or `delete`.
 * `ActiveEntity.getValidationResult()` was always null, and `isValid( includeFields )` ignored `includeFields`.
 * A `new()` nested in an entity's `postNew()` announced `ORMPostNew` twice.
+* [BOX-194](https://ortussolutions.atlassian.net/browse/BOX-194) Parallel `new()` calls in threads of one request (cbq workers, scheduled tasks, `bx:thread`) failed with `The key [cbormEntityNewInProgress] was not located`, and could leave other threads' entities without autowiring.

@@ -1,6 +1,6 @@
 # firstOrNew
 
-The first entity matching a criteria structure, or a new, unsaved entity populated with the criteria and the extra `properties`. The new entity is built with [new()](../creation-population/new.md), so it is autowired and `ORMPostNew` is announced.
+The first entity matching a criteria structure, or a new, unsaved entity populated with the criteria and the extra `properties`. The new entity is built with [new()](../creation-population/new.md), so it is autowired and `ORMPostNew` is announced by the cborm event handler.
 
 ## Returns
 

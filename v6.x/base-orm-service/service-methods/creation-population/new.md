@@ -2,10 +2,10 @@
 
 Get a new entity object by entity name. You can also pass in a structure called `properties` that will be used to populate the new entity with.
 
-The entity is created, autowired by WireBox (if entity injection is enabled), populated and then the `ORMPostNew` interception is announced (when `eventHandling` is enabled).
+The entity is created with `entityNew()` and then populated. bx-orm's `postNew` event, handled by the cborm event handler, autowires it with WireBox (if entity injection is enabled) and announces the `ORMPostNew` interception, before it is populated. This needs `eventHandling : true` and the cborm `eventHandler` in your `ormSettings`: see [ColdBox ORM Event Handler](../../../advanced/coldbox-orm-event-handler/README.md).
 
 {% hint style="warning" %}
-**Changed in cborm 6**: `ORMPostNew` is announced **once** per `new()` call, after the entity is autowired and populated. A plain `entityNew()` also autowires the entity and announces `ORMPostNew` now, through the cborm event handler, but it does not populate it.
+**Changed in cborm 6**: `new()` and a plain `entityNew()` autowire the entity and announce `ORMPostNew` the same way: **once**, from bx-orm's `postNew` event, through the cborm event handler. For `new()` this happens **before** the properties are populated (cborm 5 announced it after), and the service's own `eventHandling` property no longer applies to it.
 {% endhint %}
 
 ## Returns
