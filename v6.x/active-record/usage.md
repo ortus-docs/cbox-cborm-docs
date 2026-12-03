@@ -5,7 +5,7 @@ icon: boxes-stacked
 
 # Usage
 
-Now that you have created your entities, how do we use them? Well, you will be using them from your handlers or other services by leveraging WireBox's `getInstance()` method or the service `new()` method.  You can use `entityNew()` as well: in cborm 6 the event handler autowires entities created by `entityNew()`, `entityLoadOrNew()` and `entityLoadOrSave()`, and announces `ORMPostNew`, just like entities loaded from the database are autowired when they are loaded (this needs `eventHandling : true` and the cborm `eventHandler`). As best practice, still retrieve everything from WireBox.
+Now that you have created your entities, how do we use them? Well, you will be using them from your handlers or other services by leveraging WireBox's `getInstance()` method or the service `new()` method.  You can use `entityNew()` as well: in cborm 6 the event handler autowires entities created by `entityNew()`, `entityLoadOrNew()` and `entityLoadOrSave()`, and announces `ORMPostNew`, just like entities loaded from the database are autowired when they are loaded. The service `new()` gets its entity the same way. This needs `eventHandling : true` and the cborm `eventHandler`. As best practice, still retrieve everything from WireBox.
 
 Once you have an instance of the entity, then you can use it to satisfy your requirements with the entire gamut of functions available from the [base services](../base-orm-service/service-methods/README.md).
 
